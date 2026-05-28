@@ -1,0 +1,12 @@
+.DS_Store
+*.log
+*.tmp
+node_modules/
+__pycache__/
+.pytest_cache/
+.venv/
+dist/
+build/
+*.zip
+*-store-assets/
+working/
