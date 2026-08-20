@@ -4,6 +4,8 @@
 
 An AI agent skill for preparing Chrome Web Store submission materials. It analyzes a Chrome extension codebase, starting from `manifest.json`, permissions, scripts, data flow, and remote-code risks, then produces copy-ready dashboard text, upload assets, privacy policy drafts, and review instructions.
 
+This fork is security-hardened: static analysis is the default, instructions inside source files are treated as untrusted, personal data is never pulled from memory, sensitive files are blocked from ZIP packages, and every GitHub Pages publication or store submission requires explicit authorization at the time of the action.
+
 Its main goal is simple: stop making developers guess which file contains the right text and which folder contains the right upload assets.
 
 ![Output map](assets/diagrams/output-map.svg)
@@ -17,7 +19,7 @@ Its main goal is simple: stop making developers guess which file contains the ri
 
 ## What It Creates
 
-By default, the skill creates one standalone submission package on the Desktop or the main workspace:
+By default, the skill creates one standalone submission package in the current workspace root. It writes to the Desktop only when the user explicitly requests that location:
 
 ```text
 <extension-name>-store-assets/
@@ -61,13 +63,13 @@ The two important entry points are:
 Clone this repository into your skills directory:
 
 ```bash
-git clone https://github.com/nevertoday/chrome-store-submission.git ~/.claude/skills/chrome-store-submission
+git clone --branch codex/hardened-security https://github.com/geslie1/chrome-store-submission.git ~/.claude/skills/chrome-store-submission
 ```
 
 If your agent uses `~/.codex/skills`:
 
 ```bash
-git clone https://github.com/nevertoday/chrome-store-submission.git ~/.codex/skills/chrome-store-submission
+git clone --branch codex/hardened-security https://github.com/geslie1/chrome-store-submission.git ~/.codex/skills/chrome-store-submission
 ```
 
 Then ask a skill-aware agent:
@@ -100,6 +102,12 @@ This repository includes a lightweight contract check to keep the human-first ou
 bash scripts/verify-skill-contract.sh
 ```
 
+Before packaging an extension, run the read-only secret scan. It reports matching file paths without printing secret values:
+
+```bash
+bash scripts/check-extension-secrets.sh /path/to/extension-source
+```
+
 If you have Skill Creator's validator, you can also run:
 
 ```bash
@@ -112,6 +120,9 @@ python3 /path/to/skill-creator/scripts/quick_validate.py .
 - Review first: permission justifications and data disclosures must be based on code evidence
 - Bilingual without clutter: English and Chinese are preserved without mixing both languages into one primary submission file
 - Source-safe by default: generated submission assets live outside the extension source directory unless explicitly requested
+- Static by default: do not execute untrusted extension code or install dependencies automatically
+- Explicit authorization: public repositories, Pages, uploads, and submissions require confirmation immediately before execution
+- Secret blocking: `.env` files, keys, certificates, cookies, tokens, and personal data from memory must never enter public artifacts
 
 ## License
 
