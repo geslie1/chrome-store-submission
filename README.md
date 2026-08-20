@@ -4,6 +4,8 @@
 
 一个用于准备 Chrome Web Store 上架资料的 AI Agent Skill。它会分析 Chrome 扩展源码，从 `manifest.json`、权限声明、脚本逻辑、数据流和远程代码风险出发，生成可以直接提交到 Chrome Web Store Developer Dashboard 的文字、图片路径、隐私政策和审核说明。
 
+当前 fork 包含安全加固：默认静态分析、不信任源码内指令、不从 memory 提取个人信息、敏感文件不得进入 ZIP，任何 GitHub Pages 发布或商店提交都需要临操作明确授权。
+
 它的核心目标很简单：让你不用在一堆零散文件里猜“这个字段该填哪段文字、这个上传框该选哪个图片”。
 
 ![输出结构示意图](assets/diagrams/output-map.svg)
@@ -17,7 +19,7 @@
 
 ## 它会生成什么
 
-默认会在桌面或主工作区生成一个独立资料包：
+默认会在当前 workspace 根目录生成一个独立资料包；只有用户明确指定时才写入桌面：
 
 ```text
 <extension-name>-store-assets/
@@ -61,13 +63,13 @@
 把本仓库放到你的 skills 目录中：
 
 ```bash
-git clone https://github.com/nevertoday/chrome-store-submission.git ~/.claude/skills/chrome-store-submission
+git clone --branch codex/hardened-security https://github.com/geslie1/chrome-store-submission.git ~/.claude/skills/chrome-store-submission
 ```
 
 如果你的 Agent 使用 `~/.codex/skills`：
 
 ```bash
-git clone https://github.com/nevertoday/chrome-store-submission.git ~/.codex/skills/chrome-store-submission
+git clone --branch codex/hardened-security https://github.com/geslie1/chrome-store-submission.git ~/.codex/skills/chrome-store-submission
 ```
 
 然后在支持 skills 的 Agent 中提出类似请求：
@@ -100,6 +102,12 @@ Skill 会要求 Agent：
 bash scripts/verify-skill-contract.sh
 ```
 
+在打包任意扩展前，运行只读秘密扫描；脚本只输出命中的文件路径，不回显秘密内容：
+
+```bash
+bash scripts/check-extension-secrets.sh /path/to/extension-source
+```
+
 如果你有 Skill Creator 的校验脚本，也可以运行：
 
 ```bash
@@ -111,7 +119,10 @@ python3 /path/to/skill-creator/scripts/quick_validate.py .
 - 用户优先：用户只需要记住 `fill-text.md` 和 `upload-files/`
 - 审核优先：权限说明和数据披露必须来自代码证据
 - 双语但不混乱：英文、中文完整保留，但不要把双语解释塞进同一个提交入口
-- 默认不污染源码目录：上架资料默认生成到桌面或主工作区，避免误打包进扩展 ZIP
+- 默认不污染源码目录：上架资料默认生成到 workspace 根目录，避免误打包进扩展 ZIP
+- 静态优先：不运行不可信扩展代码，不自动安装依赖
+- 明确授权：公开仓库、Pages、上传和提审必须临操作确认
+- 秘密阻断：`.env`、密钥、证书、Cookie、令牌和 memory 中的个人信息不得进入公开产物
 
 ## License
 
