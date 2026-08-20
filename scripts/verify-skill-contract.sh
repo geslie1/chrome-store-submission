@@ -5,8 +5,8 @@ skill_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 skill_file="$skill_dir/SKILL.md"
 secret_scan_script="$skill_dir/scripts/check-extension-secrets.sh"
 
-if [[ ! -x "$secret_scan_script" ]]; then
-  echo "Missing executable secret scanner: $secret_scan_script" >&2
+if [[ ! -f "$secret_scan_script" ]]; then
+  echo "Missing secret scanner: $secret_scan_script" >&2
   exit 1
 fi
 
